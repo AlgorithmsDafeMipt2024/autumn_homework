@@ -27,13 +27,8 @@
 2 1
 0 1
 
-makefile
-Copy code
 Вывод:
 1
-
-makefile
-Copy code
 
 ### Пример 2
 Ввод:
@@ -42,13 +37,8 @@ Copy code
 2 1
 1 3
 
-makefile
-Copy code
 Вывод:
 2
-
-makefile
-Copy code
 
 ### Пример 3
 Ввод:
@@ -58,7 +48,5 @@ Copy code
 1 3
 1 4
 
-makefile
-Copy code
 Вывод:
 2
