@@ -18,19 +18,14 @@ bool EndsWith(const std::string& s, const std::string& suf) {
   return s.compare(s.size() - suf.size(), suf.size(), suf) == 0;
 }
 
-std::string ReadFile(const fs::path& path) {
-  std::ifstream f(path);
-  std::ostringstream ss;
-  ss << f.rdbuf();
-  return ss.str();
-}
-
 fs::path FindTestsDir() {
-  const std::vector<fs::path> candidates = {fs::path("tests"),
-                                            fs::path("../tests"),
-                                            fs::path("../../tests"),
-                                            fs::path("../../../tests"),
-                                            fs::path("../../../../tests")};
+  const std::vector<fs::path> candidates = {
+      fs::path("tests"),
+      fs::path("../tests"),
+      fs::path("../../tests"),
+      fs::path("../../../tests"),
+      fs::path("../../../../tests"),
+  };
   for (const auto& p : candidates) {
     if (fs::exists(p) && fs::is_directory(p)) return p;
   }
@@ -42,10 +37,18 @@ std::vector<fs::path> ListInFiles(const fs::path& dir) {
   for (const auto& entry : fs::directory_iterator(dir)) {
     if (!entry.is_regular_file()) continue;
     const std::string name = entry.path().filename().string();
-    if (EndsWith(name, ".in")) files.push_back(entry.path().filename());
+    if (EndsWith(name, ".in")) files.push_back(entry.path());
   }
   std::sort(files.begin(), files.end());
   return files;
+}
+
+std::string ReadFileStrict(const fs::path& path) {
+  std::ifstream f(path);
+  if (!f.is_open()) return std::string();
+  std::ostringstream ss;
+  ss << f.rdbuf();
+  return ss.str();
 }
 
 std::string RunSolve(const std::string& input) {
@@ -64,17 +67,19 @@ TEST(Task01FileCases, All) {
   const std::vector<fs::path> in_files = ListInFiles(tests_dir);
   ASSERT_FALSE(in_files.empty());
 
-  for (const auto& in_file : in_files) {
-    const fs::path in_path = tests_dir / in_file;
+  for (const auto& in_path : in_files) {
     fs::path out_path = in_path;
     out_path.replace_extension(".out");
 
-    SCOPED_TRACE(in_file.string());
+    SCOPED_TRACE(in_path.filename().string());
 
-    ASSERT_TRUE(fs::exists(out_path));
+    ASSERT_TRUE(fs::exists(out_path)) << out_path.string();
 
-    const std::string input = ReadFile(in_path);
-    const std::string expected = ReadFile(out_path);
+    const std::string input = ReadFileStrict(in_path);
+    ASSERT_FALSE(input.empty()) << in_path.string();
+
+    const std::string expected = ReadFileStrict(out_path);
+    ASSERT_FALSE(expected.empty()) << out_path.string();
 
     ASSERT_EQ(RunSolve(input), expected);
   }
