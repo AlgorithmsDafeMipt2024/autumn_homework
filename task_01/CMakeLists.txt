@@ -19,31 +19,18 @@ include_directories(${PROJECT_NAME} PUBLIC src)
 
 add_executable(${PROJECT_NAME} ${source_list})
 
-# Locate GTest
 enable_testing()
 find_package(GTest REQUIRED)
 
 include_directories(${GTEST_INCLUDE_DIRS})
 
-find_library(UTILS_LIB
-  NAMES Utils libUtils
-  PATHS
-    ${CMAKE_CURRENT_LIST_DIR}/..
-    ${CMAKE_CURRENT_LIST_DIR}/../lib
-    ${CMAKE_CURRENT_LIST_DIR}/../build
-    ${CMAKE_CURRENT_LIST_DIR}/../lib/build
-)
-
-if(NOT UTILS_LIB)
-  message(FATAL_ERROR "Utils library not found (libUtils.a/libUtils.so). Try building from repo root.")
-endif()
-
-target_link_libraries(${PROJECT_NAME} PUBLIC ${UTILS_LIB})
-
+find_library(Utils ../)
+target_link_libraries(${PROJECT_NAME} PUBLIC Utils)
+...
 target_link_libraries(
   ${PROJECT_NAME}_tests
   GTest::gtest_main
-  ${UTILS_LIB}
+  Utils
 )
 
 include(GoogleTest)
